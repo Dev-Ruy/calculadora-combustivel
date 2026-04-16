@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Combustível - do Ruy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-calcular {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .resultado.mostrar {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .valor-total {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .detalhes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .detalhe {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .detalhe-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detalhe-valor {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-limpar {
+            width: 100%;
+            padding: 12px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .detalhes {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛣️ Calculadora de Combustível do Ruy</h1>
+        
+        <div class="input-group">
+            <label for="consumo">Consumo do veículo (km/L):</label>
+            <input type="number" id="consumo" step="0.1" min="0" placeholder="Ex: 12.5">
+        </div>
+
+        <div class="input-group">
+            <label for="preco">Preço da gasolina (R$/L):</label>
+            <input type="number" id="preco" step="0.01" min="0" placeholder="Ex: 5.89">
+        </div>
+
+        <div class="input-group">
+            <label for="km">Distância da viagem (km) - só ida:</label>
+            <input type="number" id="km" min="0" placeholder="Ex: 350">
+        </div>
+
+        <button class="btn-calcular" onclick="calcular()">Calcular Gasto Ida e Volta</button>
+
+        <div class="resultado" id="resultado">
+            <div class="valor-total" id="total">R$ 0,00</div>
+            
+            <div class="detalhes">
+                <div class="detalhe">
+                    <div class="detalhe-label">Ida e Volta</div>
+                    <div class="detalhe-valor" id="kmTotal">0 km</div>
+                </div>
+                <div class="detalhe">
+                    <div class="detalhe-label">Litros gastos</div>
+                    <div class="detalhe-valor" id="litros">0 L</div>
+                </div>
+                <div class="detalhe">
+                    <div class="detalhe-label">Custo só ida</div>
+                    <div class="detalhe-valor" id="custoIda">R$ 0,00</div>
+                </div>
+                <div class="detalhe">
+                    <div class="detalhe-label">Custo só volta</div>
+                    <div class="detalhe-valor" id="custoVolta">R$ 0,00</div>
+                </div>
+            </div>
+
+            <button class="btn-limpar" onclick="limpar()">Nova Cálculo</button>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const consumo = parseFloat(document.getElementById('consumo').value);
+            const preco = parseFloat(document.getElementById('preco').value);
+            const kmIda = parseFloat(document.getElementById('km').value);
+
+            // Validação
+            if (!consumo || !preco || !kmIda || consumo <= 0 || preco <= 0 || kmIda <= 0) {
+                alert('Por favor, preencha todos os campos com valores válidos!');
+                return;
+            }
+
+            const kmTotal = kmIda * 2; // Ida e volta
+            const litrosIda = kmIda / consumo;
+            const litrosVolta = litrosIda;
+            const litrosTotal = litrosIda + litrosVolta;
+            
+            const custoIda = (litrosIda * preco).toFixed(2);
+            const custoVolta = (litrosVolta * preco).toFixed(2);
+            const custoTotal = (litrosTotal * preco).toFixed(2);
+
+            // Exibir resultados
+            document.getElementById('total').textContent = `R$ ${custoTotal}`;
+            document.getElementById('kmTotal').textContent = `${kmTotal} km`;
+            document.getElementById('litros').textContent = `${litrosTotal.toFixed(1)} L`;
+            document.getElementById('custoIda').textContent = `R$ ${custoIda}`;
+            document.getElementById('custoVolta').textContent = `R$ ${custoVolta}`;
+
+            document.getElementById('resultado').classList.add('mostrar');
+        }
+
+        function limpar() {
+            document.getElementById('consumo').value = '';
+            document.getElementById('preco').value = '';
+            document.getElementById('km').value = '';
+            document.getElementById('resultado').classList.remove('mostrar');
+        }
+
+        // Calcular com Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calcular();
+            }
+        });
+    </script>
+</body>
+</html>
